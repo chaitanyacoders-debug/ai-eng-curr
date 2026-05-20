@@ -1,0 +1,569 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+  :root { --color-background-primary: #ffffff; --color-background-secondary: #f8fafc; --color-text-primary: #0f172a; --color-text-secondary: #6b7280; --color-border-tertiary: #e5e7eb; --border-radius-md: 8px; --border-radius-lg: 12px; }
+  body { background: var(--color-background-secondary); }
+  body::before {
+    content: '';
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 420px;
+    height: 420px;
+    background-image: url('Logo%20no%20background.png');
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: center;
+    opacity: 0.06;
+    transform: translate(-50%, -50%) rotate(-15deg);
+    pointer-events: none;
+    z-index: 0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .root { font-family: 'DM Sans', sans-serif; color: var(--color-text-primary); padding: 2rem 0; position: relative; z-index: 1; }
+  .header { margin-bottom: 2.5rem; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; background: var(--color-background-secondary); color: var(--color-text-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 20px; padding: 4px 12px; margin-bottom: 12px; }
+  .title { font-family: 'DM Serif Display', serif; font-size: 28px; line-height: 1.2; margin-bottom: 8px; }
+  .subtitle { font-size: 14px; color: var(--color-text-secondary); line-height: 1.6; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.5rem; }
+  .meta-pill { display: flex; align-items: center; gap: 6px; font-size: 13px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 6px 14px; color: var(--color-text-secondary); }
+  .meta-pill i { font-size: 15px; color: #185FA5; }
+  .path-bar { display: flex; align-items: center; gap: 0; overflow-x: auto; margin-bottom: 2.5rem; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+  .path-step { flex: 1; min-width: 100px; padding: 10px 8px; text-align: center; font-size: 11px; font-weight: 500; color: var(--color-text-secondary); border-right: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); position: relative; }
+  .path-step:last-child { border-right: none; }
+  .path-step.active { background: #042C53; color: #B5D4F4; }
+  .path-step .arrow { position: absolute; right: -8px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--color-text-secondary); z-index: 1; display: none; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-secondary); margin: 2rem 0 1rem; padding-bottom: 6px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .week-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); margin-bottom: 1rem; overflow: hidden; }
+  .week-header { display: flex; align-items: flex-start; gap: 16px; padding: 1.25rem; }
+  .week-num { width: 42px; height: 42px; border-radius: var(--border-radius-md); display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 500; }
+  .week-num .wlabel { font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
+  .week-num .wn { font-size: 18px; line-height: 1; }
+  .week-title { font-size: 15px; font-weight: 500; margin-bottom: 3px; }
+  .week-subtitle { font-size: 12px; color: var(--color-text-secondary); }
+  .week-body { padding: 0 1.25rem 1.25rem; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .topic-block { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; }
+  .topic-block .tblabel { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; color: var(--color-text-secondary); }
+  .topic-list { list-style: none; }
+  .topic-list li { font-size: 12px; color: var(--color-text-primary); padding: 2px 0; display: flex; align-items: flex-start; gap: 6px; line-height: 1.5; }
+  .topic-list li::before { content: '—'; color: var(--color-text-secondary); flex-shrink: 0; font-size: 11px; margin-top: 1px; }
+  .project-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; background: #E6F1FB; color: #0C447C; border-radius: var(--border-radius-md); padding: 3px 10px; margin: 2px 3px 2px 0; border: 0.5px solid #B5D4F4; }
+  .outcome-bar { margin: 0 1.25rem 1.25rem; padding: 10px 12px; background: #EAF3DE; border-radius: var(--border-radius-md); border: 0.5px solid #C0DD97; display: flex; align-items: flex-start; gap: 8px; }
+  .outcome-bar i { color: #3B6D11; font-size: 15px; margin-top: 1px; flex-shrink: 0; }
+  .outcome-bar span { font-size: 12px; color: #27500A; line-height: 1.5; }
+  .capstone-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .capstone-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem; }
+  .capstone-icon { width: 32px; height: 32px; border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; font-size: 16px; }
+  .capstone-card .ctitle { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .capstone-card .cdesc { font-size: 11px; color: var(--color-text-secondary); line-height: 1.5; }
+  .tools-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tool-chip { font-size: 11px; padding: 4px 10px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .divider { height: 0.5px; background: var(--color-border-tertiary); margin: 2rem 0; }
+  .m1 { background: #185FA5; color: #E6F1FB; }
+  .m2 { background: #3B6D11; color: #EAF3DE; }
+  .m3 { background: #854F0B; color: #FAEEDA; }
+  .m4 { background: #993C1D; color: #FAECE7; }
+</style>
+<div class="root">
+  <h2 class="sr-only" style="position:absolute;left:-9999px">AI Engineering Curriculum by Cirameti Academy — 14 Weeks</h2>
+  <div class="header">
+    <div class="badge"><i class="ti ti-school" aria-hidden="true"></i> Experienced professionals · 14 weeks</div>
+    <h1 class="title">AI Engineering Curriculum by Cirameti Academy</h1>
+    <p class="subtitle">Accelerated track for working professionals — from math & ML fundamentals through production-grade agentic AI systems.</p>
+    <div class="meta-row">
+      <div class="meta-pill"><i class="ti ti-calendar" aria-hidden="true"></i> 14 weeks · 3.5 months</div>
+      <div class="meta-pill"><i class="ti ti-clock" aria-hidden="true"></i> 5 days/week · 2 hrs/day</div>
+      <div class="meta-pill"><i class="ti ti-users" aria-hidden="true"></i> Experienced professionals</div>
+      <div class="meta-pill"><i class="ti ti-checkup-list" aria-hidden="true"></i> Weekends: projects + doubt sessions</div>
+    </div>
+  </div>
+
+  <div class="path-bar">
+    <div class="path-step active">Python<br>Recap</div>
+    <div class="path-step active">Math &amp;<br>Stats</div>
+    <div class="path-step active">Core<br>ML</div>
+    <div class="path-step active">LLMs &amp;<br>APIs</div>
+    <div class="path-step active">RAG &amp;<br>Agents</div>
+    <div class="path-step active">MCP &amp;<br>Adv AI</div>
+    <div class="path-step active">Deploy &amp;<br>Capstone</div>
+  </div>
+
+  <div class="section-label"><i class="ti ti-code" aria-hidden="true"></i> Month 1 — Python, Math &amp; Machine Learning Foundations</div>
+
+  <div class="week-card">
+    <div class="week-header">
+      <div class="week-num m1"><span class="wlabel">Wk</span><span class="wn">1</span></div>
+      <div>
+        <div class="week-title">Python Rapid Recap &amp; Professional Tooling</div>
+        <div class="week-subtitle">Fast-track review — skip the basics, focus on production patterns</div>
+      </div>
+    </div>
+    <div class="week-body">
+      <div class="topic-block">
+        <div class="tblabel">Core Python (fast-track)</div>
+        <ul class="topic-list">
+          <li>OOP, Inheritance, Polymorphism</li>
+          <li>Exception handling &amp; custom errors</li>
+          <li>Generators, decorators, context managers</li>
+          <li>Type hints &amp; dataclasses</li>
+          <li>Virtual environments, packaging</li>
+        </ul>
+      </div>
+      <div class="topic-block">
+        <div class="tblabel">Projects</div>
+        <div><span class="project-badge"><i class="ti ti-terminal" aria-hidden="true"></i> REST API client wrapper</span><span class="project-badge"><i class="ti ti-code" aria-hidden="true"></i> CLI productivity tool</span></div>
+        <div class="tblabel" style="margin-top:12px">Outcome</div>
+        <p style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Write idiomatic, production-quality Python. Ready to consume APIs and build modular applications.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="week-card">
+    <div class="week-header">
+      <div class="week-num m1"><span class="wlabel">Wk</span><span class="wn">2</span></div>
+      <div>
+        <div class="week-title">Mathematics for AI — Statistics &amp; Probability</div>
+        <div class="week-subtitle">The intuition behind every ML algorithm</div>
+      </div>
+    </div>
+    <div class="week-body">
+      <div class="topic-block">
+        <div class="tblabel">Probability &amp; Statistics</div>
+        <ul class="topic-list">
+          <li>Descriptive stats: mean, variance, std dev</li>
+          <li>Probability theory &amp; Bayes' theorem</li>
+          <li>Distributions: normal, binomial, Poisson</li>
+          <li>Hypothesis testing &amp; p-values</li>
+          <li>Correlation vs causation</li>
+        </ul>
+      </div>
+      <div class="topic-block">
+        <div class="tblabel">Linear Algebra &amp; Calculus Intuition</div>
+        <ul class="topic-list">
+          <li>Vectors, matrices &amp; dot products</li>
+          <li>Matrix multiplication &amp; transformations</li>
+          <li>Eigenvalues &amp; PCA intuition</li>
+          <li>Gradients &amp; partial derivatives</li>
+          <li>Chain rule &amp; gradient descent</li>
+        </ul>
+      </div>
+    </div>
+    <div class="outcome-bar"><i class="ti ti-circle-check" aria-hidden="true"></i><span>Understand the mathematical underpinnings of ML models — no black boxes.</span></div>
+  </div>
+
+  <div class="week-card">
+    <div class="week-header">
+      <div class="week-num m1"><span class="wlabel">Wk</span><span class="wn">3</span></div>
+      <div>
+        <div class="week-title">Supervised Learning — Regression &amp; Classification</div>
+        <div class="week-subtitle">Build, evaluate, and tune fundamental ML models</div>
+      </div>
+    </div>
+    <div class="week-body">
+      <div class="topic-block">
+        <div class="tblabel">Regression</div>
+        <ul class="topic-list">
+          <li>Linear &amp; polynomial regression</li>
+          <li>Cost functions (MSE, MAE)</li>
+          <li>Ridge &amp; Lasso regularization</li>
+          <li>Feature scaling &amp; encoding</li>
+          <li>Train / val / test splits</li>
+        </ul>
+      </div>
+      <div class="topic-block">
+        <div class="tblabel">Classification</div>
+        <ul class="topic-list">
+          <li>Logistic regression</li>
+          <li>Decision trees &amp; Random Forests</li>
+          <li>SVM intuition</li>
+          <li>Evaluation: accuracy, F1, ROC-AUC</li>
+          <li>Cross-validation</li>
+        </ul>
+      </div>
+    </div>
+    <div class="week-body" style="padding-top:0">
+      <div class="topic-block" style="grid-column:1/-1">
+        <div class="tblabel">Mini projects</div>
+        <span class="project-badge">House price predictor</span>
+        <span class="project-badge">Customer churn classifier</span>
+        <span class="project-badge">Iris species classifier</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="week-card">
+    <div class="week-header">
+      <div class="week-num m1"><span class="wlabel">Wk</span><span class="wn">4</span></div>
+      <div>
+        <div class="week-title">Unsupervised Learning &amp; Data Pipelines</div>
+        <div class="week-subtitle">Clustering, dimensionality reduction, and preprocessing</div>
+      </div>
+    </div>
+    <div class="week-body">
+      <div class="topic-block">
+        <div class="tblabel">Unsupervised methods</div>
+        <ul class="topic-list">
+          <li>K-Means &amp; DBSCAN clustering</li>
+          <li>Hierarchical clustering</li>
+          <li>PCA for dimensionality reduction</li>
+          <li>t-SNE for visualization</li>
+          <li>Anomaly detection basics</li>
+        </ul>
+      </div>
+      <div class="topic-block">
+        <div class="tblabel">Data &amp; Pipelines</div>
+        <ul class="topic-list">
+          <li>Pandas &amp; NumPy for data wrangling</li>
+          <li>Matplotlib / Seaborn visualization</li>
+          <li>Feature engineering strategies</li>
+          <li>Scikit-learn pipelines</li>
+          <li>Handling missing data &amp; outliers</li>
+        </ul>
+      </div>
+    </div>
+    <div class="outcome-bar"><i class="ti ti-circle-check" aria-hidden="true"></i><span>Build end-to-end ML pipelines from raw data to trained model evaluation.</span></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-label"><i class="ti ti-brain" aria-hidden="true"></i> Month 2 — LLMs, APIs &amp; FastAPI Development</div>
+
+  <div class="week-card">
+    <div class="week-header">
+      <div class="week-num m2"><span class="wlabel">Wk</span><span class="wn">5</span></div>
+      <div>
+        <div class="week-title">Large Language Models — Concepts &amp; API Integration</div>
+        <div class="week-subtitle">How LLMs work and how to integrate them</div>
+      </div>
+    </div>
+    <div class="week-body">
+      <div class="topic-block">
+        <div class="tblabel">LLM internals</div>
+        <ul class="topic-list">
+          <li>Tokens, embeddings, attention</li>
+          <li>Transformer architecture overview</li>
+          <li>Pre-training vs fine-tuning</li>
+          <li>RLHF &amp; alignment basics</li>
+          <li>Context windows &amp; memory</li>
+        </ul>
+      </div>
+      <div class="topic-block">
+        <div class="tblabel">API usage</div>
+        <ul class="topic-list">
+          <li>OpenAI / Anthropic API calls</li>
+          <li>System prompts &amp; message roles</li>
+          <li>Temperature, top-p, max tokens</li>
+          <li>Streaming responses</li>
+          <li>Cost estimation &amp; rate limits</li>
+        </ul>
+      </div>
+    </div>
+    <div class="week-body" style="padding-top:0">
+      <div class="topic-block" style="grid-column:1/-1">
+        <div class="tblabel">Mini project</div>
+        <span class="project-badge">Prompt-based Q&amp;A API</span>
+        <span class="project-badge">Multi-model comparison tool</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="week-card">
+    <div class="week-header">
+      <div class="week-num m2"><span class="wlabel">Wk</span><span class="wn">6</span></div>
+      <div>
+        <div class="week-title">Prompt Engineering &amp; FastAPI Development</div>
+        <div class="week-subtitle">Control LLM behavior and expose it via production APIs</div>
+      </div>
+    </div>
+    <div class="week-body">
+      <div class="topic-block">
+        <div class="tblabel">Prompt engineering</div>
+        <ul class="topic-list">
+          <li>Zero-shot, few-shot, chain-of-thought</li>
+          <li>Structured output prompting</li>
+          <li>Role-based prompting</li>
+          <li>Prompt chaining patterns</li>
+          <li>Guardrails &amp; safety</li>
+        </ul>
+      </div>
+      <div class="topic-block">
+        <div class="tblabel">FastAPI</div>
+        <ul class="topic-list">
+          <li>REST architecture &amp; endpoints</li>
+          <li>Pydantic validation</li>
+          <li>Async request handling</li>
+          <li>Authentication (JWT / API keys)</li>
+          <li>Error handling &amp; logging</li>
+        </ul>
+      </div>
+    </div>
+    <div class="outcome-bar"><i class="ti ti-circle-check" aria-hidden="true"></i><span>Deploy a fully functional LLM-powered REST API with validation and error handling.</span></div>
+  </div>
+
+  <div class="week-card">
+    <div class="week-header">
+      <div class="week-num m2"><span class="wlabel">Wk</span><span class="wn">7</span></div>
+      <div>
+        <div class="week-title">LangChain &amp; Retrieval-Augmented Generation (RAG)</div>
+        <div class="week-subtitle">Connect LLMs to your own knowledge base</div>
+      </div>
+    </div>
+    <div class="week-body">
+      <div class="topic-block">
+        <div class="tblabel">LangChain core</div>
+        <ul class="topic-list">
+          <li>Prompt templates &amp; chains</li>
+          <li>Conversation memory types</li>
+          <li>Output parsers</li>
+          <li>Document loaders</li>
+          <li>LangSmith observability</li>
+        </ul>
+      </div>
+      <div class="topic-block">
+        <div class="tblabel">RAG pipeline</div>
+        <ul class="topic-list">
+          <li>Document chunking strategies</li>
+          <li>Embedding models</li>
+          <li>Vector DBs: FAISS &amp; Chroma</li>
+          <li>Similarity search &amp; re-ranking</li>
+          <li>Hybrid search (BM25 + semantic)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="week-body" style="padding-top:0">
+      <div class="topic-block" style="grid-column:1/-1">
+        <div class="tblabel">Mini project</div>
+        <span class="project-badge">PDF Q&amp;A system</span>
+        <span class="project-badge">Company policy chatbot</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="week-card">
+    <div class="week-header">
+      <div class="week-num m2"><span class="wlabel">Wk</span><span class="wn">8</span></div>
+      <div>
+        <div class="week-title">Tool Use, Function Calling &amp; LLM Orchestration</div>
+        <div class="week-subtitle">Give LLMs hands — connect to real-world tools</div>
+      </div>
+    </div>
+    <div class="week-body">
+      <div class="topic-block">
+        <div class="tblabel">Tool integration</div>
+        <ul class="topic-list">
+          <li>Function calling (OpenAI / Anthropic)</li>
+          <li>Structured tool definitions</li>
+          <li>Web search &amp; code execution tools</li>
+          <li>Database query tools</li>
+          <li>Error recovery in tool calls</li>
+        </ul>
+      </div>
+      <div class="topic-block">
+        <div class="tblabel">Orchestration patterns</div>
+        <ul class="topic-list">
+          <li>Sequential vs parallel tool calls</li>
+          <li>Tool routing logic</li>
+          <li>Output parsing &amp; validation</li>
+          <li>Streaming tool results</li>
+          <li>Observability with LangSmith</li>
+        </ul>
+      </div>
+    </div>
+    <div class="outcome-bar"><i class="ti ti-circle-check" aria-hidden="true"></i><span>Orchestrate LLMs with external tools and services in reliable, observable pipelines.</span></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-label"><i class="ti ti-robot" aria-hidden="true"></i> Month 3 — Agentic AI Systems</div>
+
+  <div class="week-card">
+    <div class="week-header">
+      <div class="week-num m3"><span class="wlabel">Wk</span><span class="wn">9</span></div>
+      <div>
+        <div class="week-title">AI Agents &amp; Multi-Step Reasoning</div>
+        <div class="week-subtitle">Design intelligent agents that plan, reason, and act</div>
+      </div>
+    </div>
+    <div class="week-body">
+      <div class="topic-block">
+        <div class="tblabel">Agent fundamentals</div>
+        <ul class="topic-list">
+          <li>ReAct pattern (Reasoning + Action)</li>
+          <li>Agent memory types</li>
+          <li>Planner / executor architecture</li>
+          <li>Tool selection &amp; routing</li>
+          <li>Self-critique &amp; reflection loops</li>
+        </ul>
+      </div>
+      <div class="topic-block">
+        <div class="tblabel">LangGraph</div>
+        <ul class="topic-list">
+          <li>State machines for agents</li>
+          <li>Graph nodes &amp; edges</li>
+          <li>Conditional branching</li>
+          <li>Parallel execution in graphs</li>
+          <li>Persistent state management</li>
+        </ul>
+      </div>
+    </div>
+    <div class="week-body" style="padding-top:0">
+      <div class="topic-block" style="grid-column:1/-1">
+        <div class="tblabel">Mini project</div>
+        <span class="project-badge">Research agent</span>
+        <span class="project-badge">Multi-tool task planner</span>
+        <span class="project-badge">Self-correcting QA agent</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="week-card">
+    <div class="week-header">
+      <div class="week-num m3"><span class="wlabel">Wk</span><span class="wn">10</span></div>
+      <div>
+        <div class="week-title">MCP, A2A Communication &amp; Google ADK</div>
+        <div class="week-subtitle">Enterprise AI architecture and agent interoperability</div>
+      </div>
+    </div>
+    <div class="week-body">
+      <div class="topic-block">
+        <div class="tblabel">MCP &amp; A2A</div>
+        <ul class="topic-list">
+          <li>Model Context Protocol (MCP)</li>
+          <li>Connecting LLMs to external apps</li>
+          <li>Agent-to-Agent communication</li>
+          <li>Tool and resource schemas</li>
+          <li>MCP server development</li>
+        </ul>
+      </div>
+      <div class="topic-block">
+        <div class="tblabel">Google ADK</div>
+        <ul class="topic-list">
+          <li>ADK agent fundamentals</li>
+          <li>Vertex AI integration</li>
+          <li>Multi-agent orchestration</li>
+          <li>Session &amp; memory management</li>
+          <li>Enterprise security patterns</li>
+        </ul>
+      </div>
+    </div>
+    <div class="outcome-bar"><i class="ti ti-circle-check" aria-hidden="true"></i><span>Build interoperable agents that communicate with each other and with enterprise systems.</span></div>
+  </div>
+
+  <div class="week-card">
+    <div class="week-header">
+      <div class="week-num m3"><span class="wlabel">Wk</span><span class="wn">11</span></div>
+      <div>
+        <div class="week-title">Human-in-the-Loop, Safety &amp; AI Guardrails</div>
+        <div class="week-subtitle">Production AI that is safe, auditable, and enterprise-ready</div>
+      </div>
+    </div>
+    <div class="week-body">
+      <div class="topic-block">
+        <div class="tblabel">Safety systems</div>
+        <ul class="topic-list">
+          <li>Approval &amp; verification workflows</li>
+          <li>Input / output guardrails</li>
+          <li>Content moderation integration</li>
+          <li>Hallucination detection</li>
+          <li>Audit logging &amp; explainability</li>
+        </ul>
+      </div>
+      <div class="topic-block">
+        <div class="tblabel">Human-in-the-loop</div>
+        <ul class="topic-list">
+          <li>Interrupt &amp; resume agent flows</li>
+          <li>Human escalation triggers</li>
+          <li>Feedback loops for improvement</li>
+          <li>Compliance &amp; data privacy</li>
+          <li>Risk scoring &amp; thresholds</li>
+        </ul>
+      </div>
+    </div>
+    <div class="week-body" style="padding-top:0">
+      <div class="topic-block" style="grid-column:1/-1">
+        <div class="tblabel">Mini project</div>
+        <span class="project-badge">Approval-based order agent</span>
+        <span class="project-badge">Safe content moderation pipeline</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-label"><i class="ti ti-rocket" aria-hidden="true"></i> Month 3.5 — Production Deployment &amp; Capstone</div>
+
+  <div class="week-card">
+    <div class="week-header">
+      <div class="week-num m4"><span class="wlabel">Wk</span><span class="wn">12</span></div>
+      <div>
+        <div class="week-title">Production Deployment — Docker, AWS &amp; CI/CD</div>
+        <div class="week-subtitle">Take AI applications from dev to production</div>
+      </div>
+    </div>
+    <div class="week-body">
+      <div class="topic-block">
+        <div class="tblabel">Containerization &amp; cloud</div>
+        <ul class="topic-list">
+          <li>Docker &amp; Docker Compose</li>
+          <li>AWS EC2, S3, Lambda basics</li>
+          <li>Environment variables &amp; secrets</li>
+          <li>Reverse proxy with Nginx</li>
+          <li>Serverless deployment patterns</li>
+        </ul>
+      </div>
+      <div class="topic-block">
+        <div class="tblabel">CI/CD &amp; Monitoring</div>
+        <ul class="topic-list">
+          <li>GitHub Actions pipelines</li>
+          <li>Automated testing for AI apps</li>
+          <li>LLM evaluation frameworks</li>
+          <li>Performance &amp; cost monitoring</li>
+          <li>Streamlit for rapid UI prototypes</li>
+        </ul>
+      </div>
+    </div>
+    <div class="outcome-bar"><i class="ti ti-circle-check" aria-hidden="true"></i><span>Deploy, monitor, and iterate on production AI applications in the cloud.</span></div>
+  </div>
+
+  <div class="week-card">
+    <div class="week-header">
+      <div class="week-num m4"><span class="wlabel">Wk</span><span class="wn">13–14</span></div>
+      <div>
+        <div class="week-title">Capstone Project — Design, Build &amp; Present</div>
+        <div class="week-subtitle">End-to-end project demonstrating all program competencies</div>
+      </div>
+    </div>
+    <div class="week-body">
+      <div class="topic-block">
+        <div class="tblabel">Process</div>
+        <ul class="topic-list">
+          <li>System architecture design</li>
+          <li>Build &amp; iterate with feedback</li>
+          <li>Deploy to production environment</li>
+          <li>Present &amp; demo to panel</li>
+        </ul>
+      </div>
+      <div class="topic-block">
+        <div class="tblabel">Evaluation criteria</div>
+        <ul class="topic-list">
+          <li>Architecture &amp; design decisions</li>
+          <li>Code quality &amp; API design</li>
+          <li>Tool &amp; LLM integration</li>
+          <li>Error handling &amp; safety</li>
+          <li>Successful deployment</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label"><i class="ti ti-list-check" aria-hidden="true"></i> Capstone project options</div>
+  <div class="capstone-grid">
+    <div class="capstone-card"><div class="capstone-icon" style="background:#E6F1FB"><i class="ti ti-headset" style="color:#185FA5;font-size:17px" aria-hidden="true"></i></div><div class="ctitle">AI support chatbot</div><div class="cdesc">RAG + guardrails + live handoff</div></div>
+    <div class="capstone-card"><div class="capstone-icon" style="background:#E6F1FB"><i class="ti ti-search" style="color:#185FA5;font-size:17px" aria-hidden="true"></i></div><div class="ctitle">Multi-tool research agent</div><div class="cdesc">Search, summarize, cite, store</div></div>
+    <div class="capstone-card"><div class="capstone-icon" style="background:#EAF3DE"><i class="ti ti-file-cv" style="color:#3B6D11;font-size:17px" aria-hidden="true"></i></div><div class="ctitle">Resume analyzer via RAG</div><div class="cdesc">Semantic match + ranked scoring</div></div>
+    <div class="capstone-card"><div class="capstone-icon" style="background:#FAEEDA"><i class="ti ti-brand-whatsapp" style="color:#854F0B;font-size:17px" aria-hidden="true"></i></div><div class="ctitle">WhatsApp AI assistant</div><div class="cdesc">Multi-turn + tool use</div></div>
+    <div class="capstone-card"><div class="capstone-icon" style="background:#FAECE7"><i class="ti ti-database" style="color:#993C1D;font-size:17px" aria-hidden="true"></i></div><div class="ctitle">Speech-to-SQL agent</div><div class="cdesc">NL query → validated SQL → results</div></div>
+    <div class="capstone-card"><div class="capstone-icon" style="background:#EEEDFE"><i class="ti ti-chart-bar" style="color:#534AB7;font-size:17px" aria-hidden="true"></i></div><div class="ctitle">ML + LLM analytics app</div><div class="cdesc">Predict + explain with AI narrative</div></div>
+  </div>
+
+  <div class="section-label"><i class="ti ti-tools" aria-hidden="true"></i> Tools &amp; technologies</div>
+  <div class="tools-wrap">
+    <span class="tool-chip">Python 3.10+</span><span class="tool-chip">NumPy &amp; Pandas</span><span class="tool-chip">Scikit-learn</span><span class="tool-chip">Matplotlib / Seaborn</span><span class="tool-chip">FastAPI</span><span class="tool-chip">LangChain</span><span class="tool-chip">LangGraph</span><span class="tool-chip">LangSmith</span><span class="tool-chip">FAISS / Chroma</span><span class="tool-chip">OpenAI SDK</span><span class="tool-chip">Anthropic SDK</span><span class="tool-chip">Google ADK</span><span class="tool-chip">MCP</span><span class="tool-chip">A2A Protocol</span><span class="tool-chip">Docker</span><span class="tool-chip">GitHub Actions</span><span class="tool-chip">AWS</span><span class="tool-chip">Streamlit</span><span class="tool-chip">Postman</span><span class="tool-chip">VS Code</span>
+  </div>
+</div>
